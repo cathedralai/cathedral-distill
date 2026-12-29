@@ -121,7 +121,7 @@ class TeacherRegistry:
         check, and callers on the training path should always pass it.
 
         `require_commercial` gates on `record.commercial_use`: a reward-bearing
-        SN39 distillation is a commercial use, so the reward path passes True and
+        SN94 distillation is a commercial use, so the reward path passes True and
         a teacher only reviewed for non-commercial use is refused.
         """
         if purpose not in PURPOSES:

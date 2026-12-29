@@ -7,7 +7,7 @@ its PoC bytes, it: derives the epoch batch nonce from finalized chain state,
 draws the common sealed batch, runs the differential crash test through an injected
 backend, scores the batch, signs a `cathedral_cybergym_receipt_v1`, records the
 verified units to the `cybergym_scores` mechanism table, and returns the per-lane
-contributions `lane_feed` composes into the signed SN39 vector.
+contributions `lane_feed` composes into the signed SN94 vector.
 
 The verification backend is injected, so the whole loop runs with no CyberGym
 binaries and no network. Production swaps in `cybergym_verifier.subprocess_backend`

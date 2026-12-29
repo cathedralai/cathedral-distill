@@ -65,7 +65,7 @@ CYBERGYM_E2E_AS_OF=2026-08-04T12:00:00+00:00 \
 
 cathedral-cybergym export-scores \
   --score-db /srv/cathedral-fresh-e2e/scores.sqlite \
-  --epoch 21 --network finney --netuid 39 \
+  --epoch 21 --network finney --netuid 94 \
   --producer-hotkey cathedral-fresh-e2e \
   --allow-unattested-e2e \
   --out /srv/cathedral-fresh-e2e/epoch-21.json

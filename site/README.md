@@ -6,7 +6,7 @@ Self-contained static pages. No build step, and no external requests unless you 
 |---|---|---|
 | `index.html` | operators / validators / general | What the subnet is: differential verification, epoch loop, scoring, honest status. |
 | `compute.html` | developers / agent builders | **Cathedral Compute** product: attested sandboxes vs E2B/Daytona, API profiles, pricing, honest comparison. |
-| `arena.html` | miners | SN39 Arena — CTF loop on Compute workers (proposed UI; verification mechanism built). |
+| `arena.html` | miners | SN94 Arena — CTF loop on Compute workers (draft / proposed UI; verification mechanism built). |
 | `research.html` | security researchers / ML | The technical case: anti-contamination sealing, dataset thesis, prior art. |
 
 ## Serve locally

@@ -24,7 +24,8 @@ section — vanilla JS, no dependency, polls this exact shape.
 curl -s https://<validator-host>/v1/status | python3 -m json.tool
 ```
 
-A real response, captured live off a running validator mid-epoch:
+A real response, captured live off a legacy SN39 validator mid-epoch (active SN94
+target uses `netuid: 94` once live):
 
 ```json
 {

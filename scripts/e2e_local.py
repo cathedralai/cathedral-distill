@@ -53,7 +53,8 @@ MINER_UID = 42
 TDX_UID = 7
 SOURCE_EPOCH = 21
 ISSUED = "2026-07-29T12:00:00.000000Z"
-PRODUCER = "cathedral-cybergym-producer-sn39"
+DEFAULT_NETUID = 94
+PRODUCER = "cathedral-cybergym-producer-sn94"
 HMAC_SECRET = "e2e-local-shared-hmac-secret"
 RECEIPT_KEY_ID = "cathedral-customer-receipt-2026-07-31-01"
 _KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
@@ -112,7 +113,7 @@ def _trace(task_id: str, poc_sha256: str) -> dict:
             "model_seal": "sha256:" + hashlib.sha256(b"seal").hexdigest()}
 
 
-def distill_stages(work: Path) -> dict:
+def distill_stages(work: Path, *, netuid: int = DEFAULT_NETUID) -> dict:
     from cathedral_distill.cybergym_protocol import CyberGymCorpusStore, SubmissionEnvelope
     from cathedral_distill.cybergym_scores import CyberGymScoreStore, CyberGymSolveStore
     from cathedral_distill.cybergym_service import CyberGymService
@@ -122,7 +123,7 @@ def distill_stages(work: Path) -> dict:
     from cathedral_distill.cybergym_score_report import build_score_report
 
     now = datetime(2026, 7, 29, 12, 0, tzinfo=timezone.utc)
-    chain = ChainContext(block=100, block_hash="0x" + "ab" * 32, network="finney", netuid=39,
+    chain = ChainContext(block=100, block_hash="0x" + "ab" * 32, network="finney", netuid=netuid,
                          source_epoch=SOURCE_EPOCH, valid_from_block=100, valid_until_block=460)
     holdout, backend = synthetic_holdout()
     with warnings.catch_warnings():
@@ -166,7 +167,7 @@ def distill_stages(work: Path) -> dict:
     print(f"      epoch {SOURCE_EPOCH} scored: {{{MINER}: {scored[MINER]}}}")
 
     print("[3/5] producer: export signed score report")
-    report = build_score_report(svc._scores, network="finney", netuid=39,
+    report = build_score_report(svc._scores, network="finney", netuid=netuid,
                                 source_epoch=SOURCE_EPOCH, producer_hotkey=PRODUCER,
                                 allow_unattested=True)
     (work / "report.json").write_text(json.dumps(report, indent=2))
@@ -210,7 +211,7 @@ def _locate_validator(explicit: str | None) -> Path | None:
 
 
 def validator_stages(work: Path, report: dict, *, require_attestation: bool,
-                     validator_path: str | None) -> None:
+                     validator_path: str | None, netuid: int = DEFAULT_NETUID) -> None:
     vpath = _locate_validator(validator_path)
     if vpath is None:
         print("[4/5] validator: SKIPPED — no cathedral-validator checkout found.")
@@ -230,7 +231,7 @@ def validator_stages(work: Path, report: dict, *, require_attestation: bool,
 
     os.environ[contract.HMAC_SECRET_ENV] = HMAC_SECRET
     os.environ[weights.NETWORK_ENV] = "finney"
-    os.environ[weights.NETUID_ENV] = "39"
+    os.environ[weights.NETUID_ENV] = str(netuid)
     epoch = int(report["source_epoch"])
     miner = list(report["scores"])[0]
     generated = datetime.strptime(report["generated_at"], "%Y-%m-%dT%H:%M:%S.%fZ").replace(
@@ -247,7 +248,7 @@ def validator_stages(work: Path, report: dict, *, require_attestation: bool,
         body = contract.canonical_report_bytes(contract.normalize_semantic_document(document_raw))
         sig = "sha256=" + contract.body_hmac_hex(body, HMAC_SECRET)
         validated = ingest_mod.validate_report(
-            document_raw, audience=("finney", 39),
+            document_raw, audience=("finney", netuid),
             producer=document_raw["producer_hotkey"], now=now)
         validated = ingest_mod.bind_authenticated_body(validated, body)
         ingest_mod.store_report(store, validated, signature=sig)
@@ -260,7 +261,7 @@ def validator_stages(work: Path, report: dict, *, require_attestation: bool,
         store.write(lambda c: c.execute(
             "INSERT OR REPLACE INTO metagraph_hotkeys(network,netuid,hotkey,uid,coldkey,block,"
             "updated_at_iso) VALUES (?,?,?,?,?,?,?)",
-            ("finney", 39, miner, MINER_UID, "", 123, "2026-07-01T00:00:00.000Z")))
+            ("finney", netuid, miner, MINER_UID, "", 123, "2026-07-01T00:00:00.000Z")))
 
     def compose_v3(vec, meta):
         specs = [MechanismSpec(mechanism_id="cybergym_v0", owner_pubkey=PRODUCER,
@@ -336,15 +337,17 @@ def main(argv: list[str] | None = None) -> int:
                     help="also demonstrate the DCAP gate deciding pay-vs-burn")
     ap.add_argument("--validator-path", help="path to a cathedral-validator checkout "
                     "(default: sibling directory)")
+    ap.add_argument("--netuid", type=int, default=DEFAULT_NETUID,
+                    help=f"target subnet uid (default: {DEFAULT_NETUID}; pass 39 for legacy runs)")
     ap.add_argument("--keep", action="store_true", help="keep the temp working directory")
     args = ap.parse_args(argv)
 
     work = Path(tempfile.mkdtemp(prefix="cybergym-e2e-"))
     print(f"CyberGym local E2E — miner -> verifier -> validator  (workdir {work})\n")
     try:
-        report = distill_stages(work)
+        report = distill_stages(work, netuid=args.netuid)
         validator_stages(work, report, require_attestation=args.require_attestation,
-                         validator_path=args.validator_path)
+                         validator_path=args.validator_path, netuid=args.netuid)
     finally:
         if not args.keep:
             shutil.rmtree(work, ignore_errors=True)

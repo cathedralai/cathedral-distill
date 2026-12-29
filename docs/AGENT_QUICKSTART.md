@@ -58,9 +58,11 @@ miners' competitive edge — this loop is the starting point.
 
 ## Roadmap (later)
 
-- **Attestation** — production runs the agent + tools *inside an Intel TDX enclave*
-  and binds the trajectory into the TDX `report_data` (`cybergym_attest`), so only
-  genuine in-enclave solves earn. See `docs/CYBERGYM_TRACK.md`.
+- **Attestation** — production SN94 targets **AMD SEV-SNP** (with **Cathedral Swarms v1**
+  execution and planned `ctcli sandbox evidence` / `ctcli receipt verify --bundle` verification;
+  *draft / not live yet*). The legacy **Intel TDX** path remains intact in `cybergym_attest`.
+  See [docs/SN94_SEV_SNP_INTEGRATION.md](SN94_SEV_SNP_INTEGRATION.md) and
+  [docs/CYBERGYM_TRACK.md](CYBERGYM_TRACK.md).
 - **SafeClaw** — a runtime security harness that vetoes each tool call by policy and
   runs the agent inside a sandbox (the containment), so a capable
   vulnerability-finding agent can't become a liability.

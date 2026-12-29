@@ -240,7 +240,7 @@ live and refusing you, which is the correct state before you authenticate.
 ```bash
 cathedral-cybergym export-scores \
   --score-db "$CYBERGYM_SCORE_DB" --epoch 42 \
-  --network finney --netuid 39 \
+  --network finney --netuid 94 \
   --producer-hotkey "$CYBERGYM_PRODUCER_HOTKEY" \
   --out epoch-42.json
 

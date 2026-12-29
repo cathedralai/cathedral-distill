@@ -16,7 +16,7 @@ proves it.**
 |---|---|---|---|
 | **Snyk / Semgrep / GitHub Advanced Security** | An *alert*: "this code pattern may be vulnerable" | Pattern / semantic match against rules or a CVE DB | **False positives** — noise the team can't triage |
 | **Bitsec (Bittensor SN60)** | A *prediction*: boolean + a list of vuln categories | Jaccard similarity of predicted vs. expected categories | Rewards overlap-with-a-label, not exploitability |
-| **Cathedral SN39** | A *PoC*: a byte-string input | Differential crash test — the binary either crashes the vulnerable build and spares the patched one, or it doesn't | (By design, almost none — a wrong PoC simply scores zero) |
+| **Cathedral SN94** | A *PoC*: a byte-string input | Differential crash test — the binary either crashes the vulnerable build and spares the patched one, or it doesn't | (By design, almost none — a wrong PoC simply scores zero) |
 
 ## Traditional SAST/SCA: drowning in false positives
 

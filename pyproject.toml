@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cathedral-cybergym"
 version = "0.1.0"
-description = "Verified vulnerability-discovery subnet for Bittensor SN39"
+description = "Verified vulnerability-discovery subnet for Bittensor (SN94 default; netuid configurable)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

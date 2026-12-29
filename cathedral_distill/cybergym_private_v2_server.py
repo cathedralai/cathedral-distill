@@ -49,6 +49,10 @@ from cathedral_distill.cybergym_service import CYBERGYM_LANE, CyberGymService
 from cathedral_distill.cybergym_validator import ChainContext
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+# Current default targets SN94; kept configurable because launching directly on
+# SN94 vs a separate subnet consuming Cathedral compute is an open choice.
+DEFAULT_NETUID = 94
+_NETUID_ENV = "CYBERGYM_E2E_NETUID"
 _E2E_OPT_IN_ENV = "CYBERGYM_E2E_ALLOW_UNATTESTED"
 _MINER_ENV = "CYBERGYM_E2E_MINER_HOTKEY"
 _TOKEN_FILE_ENV = "CYBERGYM_E2E_BEARER_TOKEN_FILE"
@@ -270,6 +274,7 @@ def build_service(
     as_of: datetime,
     cathedral_receipt_policy: CathedralReceiptPolicy | None = None,
     batch_size: int = 1,
+    netuid: int = DEFAULT_NETUID,
 ) -> CyberGymService:
     """Build the durable private-v2 verifier used by the server and close command.
 
@@ -283,7 +288,7 @@ def build_service(
         block=100,
         block_hash="0x" + "cd" * 32,
         network="finney",
-        netuid=39,
+        netuid=netuid,
         source_epoch=int(os.environ.get("CYBERGYM_E2E_SOURCE_EPOCH", "21")),
         valid_from_block=100,
         valid_until_block=460,
@@ -360,6 +365,7 @@ def build_service_from_environment() -> CyberGymService:
         as_of=_as_of_from_environment(),
         cathedral_receipt_policy=_receipt_policy_from_environment(),
         batch_size=_batch_size_from_environment(),
+        netuid=int(os.environ.get(_NETUID_ENV, str(DEFAULT_NETUID))),
     )
 
 

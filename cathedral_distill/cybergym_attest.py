@@ -1,27 +1,35 @@
-"""The Intel-TDX attestation gate for the CyberGym miner track.
+"""The confidential-compute attestation gate for the CyberGym miner track.
 
 A verified PoC proves *a* bug was found; it does not prove *this* miner found it,
 in an attested run, rather than outsourcing the analysis or replaying another
 miner's work. That is exactly the SparkProof **SEC-5** gap (pinning the request is
 not proof of the call). So the CyberGym miner MUST run its bug-finding agent inside
-an **Intel TDX CPU enclave** and attach a TDX attestation to every submission; a
-solve earns work units ONLY when that attestation verifies and is bound to the
-exact submission.
+an attested CPU enclave — **AMD SEV-SNP** is the primary SN94 target profile
+(``SN94_PRIMARY_TEE``), while **Intel TDX** (``REQUIRED_TEE``) remains the legacy
+default for existing callers and captured DCAP fixtures — and attach an attestation
+to every submission. A solve earns work units ONLY when that attestation verifies
+and is bound to the exact submission.
 
 The binding is `report_data`: the attesting enclave commits
 `sha256(domain || batch_id || task_id || poc_sha256 || trace_id || miner_hotkey ||
-model_commitment)` into the TDX quote's report_data, and the validator re-derives
-the same value and requires the match. A private challenge additionally commits
-the digest of the exact miner artifact dispatched for its sealed batch. An
-attestation therefore cannot be replayed for a different task or PoC, lifted from
-another miner's enclave, paired with a different model than the commitment that
-selected its batch, or reused after artifact substitution.
+model_commitment)` into the quote's report_data, and the validator re-derives the
+same value and requires the match. A private challenge additionally commits the
+digest of the exact miner artifact dispatched for its sealed batch. An attestation
+therefore cannot be replayed for a different task or PoC, lifted from another
+miner's enclave, paired with a different model than the commitment that selected
+its batch, or reused after artifact substitution.
 
 This reuses `cathedral_distill.attestation.verify_attestation` verbatim (trusted-root
 signature, measurement allow-list, report_data nonce binding, freshness — all
-fail-closed) and adds the two CyberGym-specific requirements: the TEE must be
-`intel_tdx` (an AMD SEV-SNP quote is refused for this track), and report_data must
-equal the verifier-derived submission binding.
+fail-closed) and enforces the required TEE profile plus the verifier-derived
+submission binding. ``verify_submission_attestation`` defaults to ``intel_tdx`` for
+backward compatibility; use ``verify_sn94_submission_attestation`` (or pass
+``required_tee=SN94_PRIMARY_TEE``) for SN94 AMD SEV-SNP verification.
+
+Note: ``verify_submission_receipt`` still routes Cathedral's existing Intel TDX
+receipt profiles (``attest.v1``, ``persistent_enclave``, ``agent_enclave``). Live
+SN94 AMD SEV-SNP receipt/bundle verification via ``ctcli`` is not yet wired here
+(see ``docs/SN94_SEV_SNP_INTEGRATION.md``).
 """
 from __future__ import annotations
 
@@ -50,7 +58,15 @@ from cathedral_distill.cybergym_cathedral_attest import (
 # Domain-separated so this binding can never collide with another report_data use.
 CYBERGYM_ATTEST_DOMAIN = b"cathedral-cybergym-attest-v2\x00"
 CYBERGYM_ARTIFACT_ATTEST_DOMAIN = b"cathedral-cybergym-attest-v3\x00"
+# Legacy default TEE preserved so existing Intel TDX callers and tests remain
+# unchanged. SN94's primary target profile is AMD SEV-SNP (SN94_PRIMARY_TEE).
 REQUIRED_TEE = "intel_tdx"
+SN94_PRIMARY_TEE = "amd_sev_snp"
+SN94_ALLOWED_TEES = frozenset({SN94_PRIMARY_TEE, REQUIRED_TEE})
+_TEE_LABELS = {
+    REQUIRED_TEE: "an Intel TDX",
+    SN94_PRIMARY_TEE: "an AMD SEV-SNP",
+}
 
 # A submission may carry, instead of the report_data-bound cathedral_cc_attestation_v1
 # token, a REAL Cathedral receipt wrapped in this envelope. The two are told apart by
@@ -77,7 +93,7 @@ _RECEIPT_POLICY_FIELDS = frozenset(
 
 
 class CyberGymAttestError(ValueError):
-    """A CyberGym submission's Intel-TDX attestation failed. Fails closed."""
+    """A CyberGym submission's confidential-compute attestation failed. Fails closed."""
 
 
 def submission_report_data(
@@ -135,14 +151,23 @@ def verify_submission_attestation(
     artifact_digest: str | None = None,
     policy: AttestationPolicy,
     now: datetime | None = None,
+    required_tee: str = REQUIRED_TEE,
 ) -> Mapping[str, Any]:
-    """Verify a CyberGym submission's Intel-TDX attestation. Fails closed.
+    """Verify a CyberGym submission's TEE attestation. Fails closed.
 
     Runs the full attestation discipline (`verify_attestation`) with the verifier-
     derived report_data binding (which commits the enclave to the PoC AND the
-    trajectory), then enforces TEE == intel_tdx. Returns the verified token
-    document, or raises `CyberGymAttestError`.
+    trajectory), then enforces ``tee == required_tee``. Defaults to ``intel_tdx``
+    for backward compatibility with legacy TDX callers and fixtures; SN94 AMD
+    SEV-SNP verification uses ``required_tee=SN94_PRIMARY_TEE`` (or
+    ``verify_sn94_submission_attestation``). Returns the verified token document,
+    or raises `CyberGymAttestError`.
     """
+    if required_tee not in SN94_ALLOWED_TEES:
+        raise CyberGymAttestError(
+            f"unsupported required_tee {required_tee!r}; "
+            f"expected one of {sorted(SN94_ALLOWED_TEES)}"
+        )
     expected = submission_report_data(
         batch_id=batch_id, task_id=task_id, poc_sha256=poc_sha256,
         trace_id=trace_id, miner_hotkey=miner_hotkey,
@@ -152,11 +177,47 @@ def verify_submission_attestation(
         doc = verify_attestation(token, expected_report_data=expected, policy=policy, now=now)
     except AttestationError as exc:
         raise CyberGymAttestError(f"attestation verification failed: {exc}") from exc
-    if doc.get("tee") != REQUIRED_TEE:
+    if doc.get("tee") != required_tee:
+        label = _TEE_LABELS[required_tee]
+        prefix = "CyberGym SN94" if required_tee == SN94_PRIMARY_TEE else "CyberGym"
         raise CyberGymAttestError(
-            f"CyberGym requires an Intel TDX enclave, got tee={doc.get('tee')!r}"
+            f"{prefix} requires {label} enclave, got tee={doc.get('tee')!r}"
         )
     return doc
+
+
+def verify_sn94_submission_attestation(
+    token: bytes,
+    *,
+    batch_id: str,
+    task_id: str,
+    poc_sha256: str,
+    trace_id: str,
+    miner_hotkey: str,
+    model_commitment: str,
+    artifact_digest: str | None = None,
+    policy: AttestationPolicy,
+    now: datetime | None = None,
+) -> Mapping[str, Any]:
+    """Verify an SN94 CyberGym submission attestation under AMD SEV-SNP.
+
+    Enforces the exact same fail-closed binding and policy checks as
+    ``verify_submission_attestation``, pinned to ``SN94_PRIMARY_TEE``
+    (``amd_sev_snp``).
+    """
+    return verify_submission_attestation(
+        token,
+        batch_id=batch_id,
+        task_id=task_id,
+        poc_sha256=poc_sha256,
+        trace_id=trace_id,
+        miner_hotkey=miner_hotkey,
+        model_commitment=model_commitment,
+        artifact_digest=artifact_digest,
+        policy=policy,
+        now=now,
+        required_tee=SN94_PRIMARY_TEE,
+    )
 
 
 @dataclass(frozen=True)
@@ -419,6 +480,8 @@ __all__ = [
     "CYBERGYM_ATTEST_DOMAIN",
     "CYBERGYM_ARTIFACT_ATTEST_DOMAIN",
     "REQUIRED_TEE",
+    "SN94_PRIMARY_TEE",
+    "SN94_ALLOWED_TEES",
     "RECEIPT_ATTESTATION_SCHEMA",
     "PROFILE_ATTEST_V1",
     "PROFILE_PERSISTENT_ENCLAVE",
@@ -430,5 +493,6 @@ __all__ = [
     "cathedral_receipt_policy_digest",
     "submission_report_data",
     "verify_submission_attestation",
+    "verify_sn94_submission_attestation",
     "verify_submission_receipt",
 ]

@@ -1,7 +1,7 @@
-"""Compose verified lane contributions into one signed SN39 feed.
+"""Compose verified lane contributions into one signed SN94 feed.
 
 Neither compute nor Distill publishes weights directly. Each verified receipt
-yields a **lane contribution**; the existing signed SN39 vector is still the
+yields a **lane contribution**; the existing signed SN94 vector is still the
 publication mechanism. This module composes contributions from multiple lanes —
 compute and Distill both — into the one vector, exactly as
 `scaffold/publisher/mechanism_router.compose` does: each lane has an allocation

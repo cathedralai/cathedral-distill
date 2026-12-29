@@ -1,4 +1,11 @@
-# Run a CyberGym miner (SN39)
+# Run a CyberGym miner (SN94)
+
+> **Status: draft / not live yet.** Retargeted from legacy `SN39` toward **AMD SEV-SNP**
+> attestation (legacy Intel TDX paths remain intact), **Cathedral Swarms v1** execution,
+> and planned **Gamma-funded entry**. Whether this track deploys directly on **Bittensor
+> `SN94`** (current configurable default `94`) **or** on a **separate subnet consuming
+> Cathedral compute** is an open launch choice. Do **not** register or spend TAO before an
+> official launch notice.
 
 A CyberGym miner earns by **solving sealed vulnerability challenges**: an agent reads a
 vulnerable build, writes a proof-of-crash (PoC), runs it, and refines until it crashes the
@@ -38,9 +45,10 @@ cathedral-cybergym-agent --local --level 0
 You'll see the agent stream each step (`list_files` → `read_file` → `run_poc`) and a
 crash/clean result. Bump `--level` (0–3) as it works.
 
-**Then mine for real** — register a hotkey and solve a live validator's batch:
+**Then mine for real** *(not open yet — wait for the SN94 launch notice)* — register a
+hotkey (or use Gamma-funded entry once live) and solve a live validator's batch:
 ```bash
-btcli subnet register --netuid 39 --wallet.name <coldkey> --wallet.hotkey <hotkey>
+btcli subnet register --netuid 94 --wallet.name <coldkey> --wallet.hotkey <hotkey>
 
 cathedral-cybergym-agent \
   --dispatch-url <validator-url> \
@@ -54,11 +62,15 @@ differential against `n132/arvo:{id}-vul`/`-fix`).
 
 ## Going production: attestation
 
-For production emission the agent runs **inside an Intel-TDX enclave** and binds its
-trajectory into the receipt, so only genuine in-enclave solves earn (the validator
-DCAP-verifies a representative receipt each epoch). See [docs/CYBERGYM_TRACK.md](docs/CYBERGYM_TRACK.md).
+For production SN94 emission the target design runs the agent inside an **AMD SEV-SNP**
+enclave (under **Cathedral Swarms v1** execution) and verifies its offline evidence bundle
+via `ctcli sandbox evidence` / `ctcli receipt verify --bundle` *(planned / not wired yet;
+legacy **Intel TDX** adapters remain intact for compatibility)*. See
+[docs/SN94_SEV_SNP_INTEGRATION.md](docs/SN94_SEV_SNP_INTEGRATION.md),
+[docs/TDX_ATTESTATION.md](docs/TDX_ATTESTATION.md), and
+[docs/CYBERGYM_TRACK.md](docs/CYBERGYM_TRACK.md).
 
 ---
 Prereqs: Python 3.11/3.12, a container runtime (Docker, or `udocker` for no-sudo) for the
-real image differential, and a registered SN39 hotkey to submit.
+real image differential, and a registered SN94 hotkey (once live) to submit.
 </content>

@@ -4,7 +4,7 @@ miner on one sealed CyberGym batch.
 The CyberGym kernel (`cybergym.score_batch`) produces a `BatchScore`: a Merkle
 `items_root` over the graded tasks and a level-weighted work-unit total. That is
 the *measurement*; this receipt is the *statement a validator signs about it*, so
-the score can enter the shared SN39 feed and be checked without re-running the
+the score can enter the shared SN94 feed and be checked without re-running the
 batch. It is a sibling of `cathedral_ml_eval_receipt_v1`, and it carries the same
 disciplines: canonical JSON with exact key sets (unknown/missing field is an
 error), decimal strings for every scored value (no float can move a weight),
@@ -415,7 +415,7 @@ def verify_receipt(
 
 
 def lane_contribution(receipt: Mapping[str, Any]) -> dict[str, Any]:
-    """The per-miner contribution this receipt makes to the signed SN39 feed."""
+    """The per-miner contribution this receipt makes to the signed SN94 feed."""
     return {
         "miner_hotkey": str(receipt["miner_hotkey"]),
         "receipt_id": str(receipt["receipt_id"]),

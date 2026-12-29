@@ -9,7 +9,7 @@ operator to actually produce them. This is that CLI:
     cathedral-cybergym sign-registry --in registry.json --root-seed root.key --out registry.signed.json
     cathedral-cybergym sign-config   --in burn.json      --seed issuer.key   --out burn.signed.json
     cathedral-cybergym export-scores --score-db scores.sqlite --epoch 42 \
-        --network finney --netuid 39 --producer-hotkey 5Producer --out epoch-42.json
+        --network finney --netuid 94 --producer-hotkey 5Producer --out epoch-42.json
     cathedral-cybergym publish-scores --report epoch-42.json \
         --url https://publisher.example/v1/cybergym/scores \
         --token-file intake.token --hmac-secret-file intake.hmac \
@@ -305,7 +305,7 @@ def cmd_publish_scores(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cathedral-cybergym",
-        description="Create anchored trust artifacts and durable SN39 score handoffs.",
+        description="Create anchored trust artifacts and durable SN94 score handoffs.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

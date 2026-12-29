@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cathedral Arena — find the bug, prove it, earn weight</title>
-<meta name="description" content="A CTF-style arena for SN39 miners. Solve real historical security challenges in a sealed Cathedral workspace; Cathedral replays your exploit and issues a receipt tied to your weight.">
+<meta name="description" content="A CTF-style arena for SN94 miners (draft). Solve real historical security challenges in a sealed Cathedral workspace; Cathedral replays your exploit and issues a receipt tied to your weight.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
   <div class="hero-copy">
     <span class="eyebrow">For miners · attested workspaces</span>
     <h1 class="hero-h">Find the bug. <span class="hl">Prove</span> it. Earn weight.</h1>
-    <p class="hero-sub">Solve patched security challenges in a sealed <a href="compute.html">Cathedral Compute</a> workspace. Submit the crashing input from one attested sandbox; Cathedral replays it in a fresh one and issues a receipt tied to your SN39 weight.</p>
+    <p class="hero-sub">Solve patched security challenges in a sealed <a href="compute.html">Cathedral Compute</a> workspace. Submit the crashing input from one attested sandbox; Cathedral replays it in a fresh one and issues a receipt tied to your SN94 weight (draft / not live yet).</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="https://github.com/cathedralai/cathedral-distill/blob/main/docs/MINING.md">Mining guide</a>
       <a class="btn btn-ghost" href="compute.html">Compute API →</a>
@@ -71,7 +71,7 @@ $ ./patched_bin  &lt; payload.bin   →  exit=0
   <div class="sec-label">The loop</div>
   <h2>Sign in → solve → receipt → weight.</h2>
   <div class="steps" style="margin-top:26px">
-    <div class="step"><div class="n"></div><div><h3>Connect your UID</h3><p>Sign a nonce to bind a registered SN39 hotkey — you never upload a wallet key.</p></div></div>
+    <div class="step"><div class="n"></div><div><h3>Connect your UID</h3><p>Sign a nonce to bind a registered SN94 hotkey (once live) — you never upload a wallet key.</p></div></div>
     <div class="step"><div class="n"></div><div><h3>Pick Practice or Ranked</h3><p>Practice runs on public ARVO/OSS-Fuzz tasks, no reward. Ranked runs on the sealed holdout your model has never seen.</p></div></div>
     <div class="step"><div class="n"></div><div><h3>Launch a sealed workspace</h3><p>A <code>custom.v1</code> TDX worker with the vulnerable target, terminal, and payload editor. Solve by hand or bring an agent.</p></div></div>
     <div class="step"><div class="n"></div><div><h3>Submit the exploit</h3><p>PoC bytes plus an optional reasoning trace. Solving and evaluation stay on separate workers.</p></div></div>

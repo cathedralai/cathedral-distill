@@ -1,6 +1,8 @@
 # CyberGym track — validator flow
 
-CyberGym is SN39's verified vulnerability-discovery workload. A miner commits a
+CyberGym is the verified vulnerability-discovery workload targeted for SN94 or a
+separate dedicated subnet consuming Cathedral compute (netuid configurable;
+retargeted from legacy SN39; *draft / not live yet*). A miner commits a
 model, is issued a sealed batch of already-patched vulnerabilities it could not
 have trained on, and submits a **PoC** (a byte-string input) per task. The
 validator verifies each PoC by a **differential crash test** and pays for the
@@ -10,8 +12,8 @@ scarce capability of finding the bug, not for a judge model's opinion.
                AND does not crash the patched build
 
 This document is the validator side: how one epoch goes from committed models to
-a signed, auditable contribution in the SN39 feed. CyberGym is a **separate
-mechanism** — it does not live inside `cathedralconfidential` (the Intel-TDX CPU
+a signed, auditable contribution in the SN94 feed. CyberGym is a **separate
+mechanism** — it does not live inside `cathedralconfidential` (the legacy Intel-TDX CPU
 compute mechanism); the two compose through the router in `cathedralai/cathedral`.
 
 ## The epoch loop
@@ -119,7 +121,7 @@ transport, and nothing else changes.
    ```bash
    cathedral-cybergym export-scores \
      --score-db /srv/cathedral/cybergym-scores.sqlite \
-     --epoch 42 --network finney --netuid 39 \
+     --epoch 42 --network finney --netuid 94 \
      --producer-hotkey 5Producer --out ./epoch-42.json
 
    cathedral-cybergym publish-scores \
@@ -185,7 +187,14 @@ model-free: ≥ 5 steps, `read_file` + `write_poc`, ≥ 200 reasoning tokens, �
 `file:line` references, and no padded loops — cheap on every submission and
 un-gameable by spending compute.
 
-## The Intel-TDX attestation gate
+## The confidential-compute attestation gate (SN94 AMD SEV-SNP / legacy Intel TDX)
+
+> **SN94 target profile.** SN94 targets **AMD SEV-SNP** (`cybergym_attest.SN94_PRIMARY_TEE`,
+> verified with `verify_sn94_submission_attestation` or `required_tee="amd_sev_snp"`),
+> with live `ctcli sandbox evidence` / `ctcli receipt verify --bundle` verification still
+> pending (*draft / not live yet* — see [SN94_SEV_SNP_INTEGRATION.md](SN94_SEV_SNP_INTEGRATION.md)).
+> The legacy default `REQUIRED_TEE = "intel_tdx"` documented below remains active for
+> backward compatibility with existing DCAP fixtures and callers.
 
 A verified PoC proves *a* bug was found; it does not prove *this* miner found it,
 in an attested run, rather than outsourcing the analysis or replaying another
@@ -217,8 +226,11 @@ and is bound to the exact submission (`cybergym_attest`).
   artifact-free binding from answering a private task at all.
 - **Verification.** `verify_submission_attestation` reuses `attestation.verify_attestation`
   (trusted-root Ed25519 signature, pinned measurement allow-list, `report_data`
-  nonce binding, freshness — all fail-closed) and additionally requires
-  `tee == intel_tdx` (an AMD SEV-SNP quote is refused for this track).
+  nonce binding, freshness — all fail-closed) and additionally enforces
+  `tee == required_tee`. By default `required_tee` is `intel_tdx` (legacy track
+  compatibility — refusing AMD SEV-SNP under the legacy default); for SN94 AMD
+  SEV-SNP, use `verify_sn94_submission_attestation` (or
+  `required_tee="amd_sev_snp"`), which refuses `intel_tdx`.
 - **Enforcement is mandatory and fail-closed.** `CyberGymService` refuses to start
   without an attestation policy unless the operator *explicitly* opts out
   (`attestation_required=False`) for the hardware-free dev/test path — and warns

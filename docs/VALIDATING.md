@@ -126,13 +126,17 @@ attest it when it earns its keep:
 | Level | What runs in the enclave | Adds | When |
 |---|---|---|---|
 | **L0** | nothing — Docker isolation | safe execution | the internal proof of the loop |
-| **L1** | the verification, sealed | the crash result bound to a TDX quote | before the corpus trains anything you distribute |
+| **L1** | the verification, sealed | the crash result bound to an AMD SEV-SNP quote (SN94 primary; legacy Intel TDX retained) | before the corpus trains anything you distribute |
 | **L2** | the full agent loop | full reproducibility of the reasoning | high-assurance disclosure, enterprise/gov |
 
 L0 is enough to run correctly. L1 is what makes the result *provable to a customer
-who won't re-run it* — the differentiator — and is the CyberGym lane in
-`cathedralconfidential` (`WorkloadExecutionAdapter` runs the digest-pinned verifier
-image; `cybergym_work_units_v1` is re-derived by the validator, never trusted).
+who won't re-run it* — the differentiator — and targets **AMD SEV-SNP** for SN94
+(see [SN94_SEV_SNP_INTEGRATION.md](SN94_SEV_SNP_INTEGRATION.md) for the planned
+`ctcli sandbox evidence` / `ctcli receipt verify --bundle` workflow, *draft / not live yet*;
+legacy Intel TDX remains documented in [TDX_ATTESTATION.md](TDX_ATTESTATION.md)).
+In the legacy `cathedralconfidential` lane, `WorkloadExecutionAdapter` runs the
+digest-pinned verifier image and `cybergym_work_units_v1` is re-derived by the
+validator, never trusted.
 
 ---
 
@@ -325,7 +329,7 @@ it refuses to hand out anything its own consumers would reject:
 
 - **Disk** — the CyberGym binary corpus is ~130 GB (binary-only) to ~10 TB (full).
   The validator carries it; miners do not.
-- **Sandbox** — Docker at L0; a TDX confidential-compute worker at L1.
+- **Sandbox** — Docker at L0; an **AMD SEV-SNP** confidential-compute worker at L1 (SN94 primary, *draft / not live yet*; legacy Intel TDX retained).
 - **Determinism** — pin the binary/sanitiser environment by digest and record it
   in the receipt, so a crash verdict is reproducible across validators.
 

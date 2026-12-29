@@ -1,6 +1,7 @@
 # AGENTS.md — cathedral-distill
 
-CyberGym track for SN39. Miners produce verified PoCs for already-patched
+CyberGym track for SN94 or a dedicated Cathedral-compute subnet (netuid
+configurable; retargeted from legacy SN39; draft / not live yet). Miners produce verified PoCs for already-patched
 public vulnerabilities. The live reward loop is not open unless the code and
 docs both say it is.
 
