@@ -3,7 +3,7 @@
 *Issue [cathedral-validator#1](https://github.com/cathedralai/cathedral-validator/issues/1) — "Integrate Compute CPU/GPU and Distill into one configurable validator".*
 
 One validator independently verifies Compute and Distill work and produces **one
-auditable SN39 weight vector**. Every lane is verified through the same discipline,
+auditable SN94 weight vector**. Every lane is verified through the same discipline,
 composed under a Cathedral-signed burn + allocation config, and audited end to end.
 This document is the shared contract the Validator and Distill repos agree on.
 

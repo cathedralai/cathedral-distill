@@ -3,7 +3,7 @@
 This is a **versioned extension of the compute receipt, not a parallel format**.
 Every shared field carries the same name and meaning as
 `cathedral_assurance_receipt_v2` (see `cathedralconfidential/docs/RECEIPTS.md`), so
-the existing SN39 receipt verifier reasons about the shared body unchanged. The
+the existing SN94 receipt verifier reasons about the shared body unchanged. The
 only addition is one `evaluation` block holding the Distill-specific evidence an
 independent verifier needs to re-derive the score.
 
@@ -419,7 +419,7 @@ CLAIM_KEYS = _CLAIM_KEYS
 
 
 def lane_contribution(receipt: Mapping[str, Any]) -> dict[str, Any]:
-    """The per-miner contribution this receipt makes to the signed SN39 feed.
+    """The per-miner contribution this receipt makes to the signed SN94 feed.
 
     A verified receipt yields one contribution: the subject miner and the decimal
     work units the validator derived. The feed composes these across lanes.

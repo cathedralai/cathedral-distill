@@ -53,6 +53,11 @@ from cathedral_distill.cybergym_scores import CyberGymScoreStore
 from cathedral_distill.cybergym_service import CYBERGYM_LANE, CyberGymService
 from cathedral_distill.cybergym_validator import ChainContext
 
+# Current default targets SN94; kept configurable because launching directly on
+# SN94 vs a separate subnet consuming Cathedral compute is an open choice.
+DEFAULT_NETUID = 94
+_NETUID_ENV = "CYBERGYM_E2E_NETUID"
+
 
 def _signing_key() -> tuple[Ed25519PrivateKey, bool]:
     seed = os.environ.get("CYBERGYM_SIGNING_SEED", "").strip()
@@ -97,6 +102,7 @@ def build_service(
     corpus_db: str | None = None,
     score_db: str | None = None,
     validator_hotkey: str = "cathedral-repro-validator",
+    netuid: int = DEFAULT_NETUID,
 ) -> CyberGymService:
     """Wire a `CyberGymService` over the real source + Docker backend. Importable so
     the wiring is testable with an injected backend and per-run temp stores."""
@@ -116,7 +122,7 @@ def build_service(
     )
     # Placeholder chain window; a live validator reads this from the subtensor and
     # only needs it to compose weights, not to run the dispatch/verify/score loop.
-    chain = ChainContext(block=100, block_hash="0x" + "cd" * 32, network="finney", netuid=39,
+    chain = ChainContext(block=100, block_hash="0x" + "cd" * 32, network="finney", netuid=netuid,
                          source_epoch=21, valid_from_block=100, valid_until_block=460)
     if manifest.source_epoch != chain.source_epoch:
         raise ReproManifestError(
@@ -164,7 +170,8 @@ def main() -> None:
         # refuses it, because the external adapter reads the database as a file).
         corpus_db=os.environ.get("CYBERGYM_CORPUS_DB") or None,
         score_db=os.environ.get("CYBERGYM_SCORE_DB") or None,
-        validator_hotkey=os.environ.get("CYBERGYM_VALIDATOR_HOTKEY", "cathedral-repro-validator"))
+        validator_hotkey=os.environ.get("CYBERGYM_VALIDATOR_HOTKEY", "cathedral-repro-validator"),
+        netuid=int(os.environ.get(_NETUID_ENV, str(DEFAULT_NETUID))))
     server = make_threaded_server(svc, host=host, port=port,
                                   healthz={"status": "ok", "tasks": ids,
                                            "lane": CYBERGYM_LANE})

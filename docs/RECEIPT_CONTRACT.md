@@ -2,9 +2,9 @@
 
 *Resolves cathedralai/cathedral-distill#3. Compute is the reference lane.*
 
-A rewardable Distill result enters SN39 through the **existing** compute
+A rewardable Distill result enters SN94 through the **existing** compute
 validation and publishing path — the same assurance receipt and the same signed
-SN39 feed. This is not a separate publishing system: the Distill receipt is a
+SN94 feed. This is not a separate publishing system: the Distill receipt is a
 **versioned extension** of `cathedral_assurance_receipt_v2`, and Distill
 contributions compose into the one signed vector alongside compute.
 
@@ -24,7 +24,7 @@ Reference artifacts (`cathedralai/cathedralconfidential`):
 
 - compute receipt fixture — `tests/fixtures/assurance-receipt-v2.json`
 - receipt field + verification rules — `docs/RECEIPTS.md`
-- signed SN39 feed contract — `tests/test_cross_repo_vector_contract.py`
+- signed SN94 feed contract (legacy SN39 contract lineage) — `tests/test_cross_repo_vector_contract.py`
 
 Deliverables in this repo:
 

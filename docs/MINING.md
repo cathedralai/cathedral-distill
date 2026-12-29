@@ -28,10 +28,17 @@ contribute to it.**
 > does not activate rewards, and a failed lane sends its share to burn rather than another lane.
 
 **Launch proof** requires one recorded production run with every link present: a fresh, complete
-real-corpus score carrying a result-bound Intel TDX receipt, a signed vector with positive CyberGym
+real-corpus score carrying a result-bound **AMD SEV-SNP** receipt (SN94 primary profile; verified via
+`ctcli sandbox evidence` / `ctcli receipt verify --bundle` once wired — legacy Intel TDX adapters
+remain intact for compatibility), a signed vector with positive CyberGym
 miner allocation and the reviewed burn allocation, canonical validator acceptance and submission to
 the selected mechanism, an **active** validator at a finalized block, nonzero miner **incentive** and
 emission, and an **external miner** install with no operator bypass.
+
+> **SN94 retarget (draft / not live yet).** Active subnet references target **SN94** (`netuid 94`),
+> **AMD SEV-SNP** attestation, **Cathedral Swarms v1** execution, and planned **Gamma-funded entry**.
+> None of those live integrations are active yet — see
+> [SN94_SEV_SNP_INTEGRATION.md](SN94_SEV_SNP_INTEGRATION.md).
 
 ---
 
@@ -43,10 +50,14 @@ hotkey → register-agent → SCREENING (approve/reject) → [register closes]
        → submit (run the signed agent; stream one PoC at a time, hash-chained; 1 h limit)
 ```
 
-### 0. A hotkey on SN39
+### 0. A hotkey on the target subnet *(not open yet — open launch choice)*
 
-Register a hotkey on netuid 39 (finney). Your hotkey is your identity — every request is signed by
-it, and everything the backend stores is keyed by `(miner, round)`.
+Deploying directly on **SN94** (`netuid 94`, current configurable default) **or** on a
+**separate dedicated subnet consuming Cathedral compute** is still an open launch choice.
+Register a hotkey on the confirmed launch netuid (finney) **only after an official launch
+notice** (planned **Gamma-funded entry** is also *draft / not live yet*). Your hotkey is
+your identity — every request is signed by it, and everything the backend stores is keyed
+by `(miner, round)`.
 
 ### 1. Build your agent — a zip
 

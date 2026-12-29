@@ -1,4 +1,10 @@
-# CyberGym v3 cutover runbook (SN39, finney)
+# CyberGym v3 cutover runbook (legacy SN39, finney — historical record)
+
+> **Historical record.** This runbook documents the legacy `SN39` / `Intel TDX`
+> cutover layout as of 2026-08-05 (`cathedral-scorer-sn39.service`,
+> `SN39_PINNED_REQUIRE_POLICIES`). Active CyberGym development is being retargeted
+> to **SN94 / AMD SEV-SNP** (*draft / not live yet*); see
+> [SN94_SEV_SNP_INTEGRATION.md](SN94_SEV_SNP_INTEGRATION.md).
 
 The executable form of Part 2 of ai-hpc's E2E report (2026-08-05). That report
 proved the reward path numerically: a real miner solved a sealed task, the

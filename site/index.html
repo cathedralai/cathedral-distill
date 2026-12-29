@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cathedral SN39 — verified vulnerability discovery</title>
+<title>Cathedral SN94 — verified vulnerability discovery</title>
 <meta name="description" content="Miners' models produce proof-of-concept exploits for already-patched bugs. A validator runs each one to score it — no judge model, no self-reported number.">
 <!--
   Live status. Point this at a running validator's GET /v1/status
@@ -18,7 +18,7 @@
 <body>
 
 <nav class="nav"><div class="wrap">
-  <span class="brand">CATHEDRAL <b>SN39</b></span>
+  <span class="brand">CATHEDRAL <b>SN94</b></span>
   <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <div class="nav-links" id="site-nav">
     <a href="index.html" class="active">Subnet</a>
@@ -37,7 +37,7 @@
   <div class="hero-cta">
     <a class="btn btn-primary" href="https://github.com/cathedralai/cathedral-distill">Read the docs</a>
     <a class="btn btn-ghost" href="compute.html">Compute API →</a>
-    <a class="btn btn-ghost" href="arena.html">Mine on SN39 →</a>
+    <a class="btn btn-ghost" href="arena.html">Mine on SN94 →</a>
   </div>
   <p class="hero-note">Mechanism built &amp; tested — 1203 tests, hardware-free. Corpus, transport &amp; attested verification: integration in progress.</p>
 </div></header>
@@ -180,7 +180,7 @@ score = Σ <span class="a">weight[level]</span> × solved
         <span class="pill">holdout refill feed</span>
         <span class="pill">Bittensor axon/synapse transport</span>
         <span class="pill">on-chain weight-set caller</span>
-        <span class="pill">attested (TDX) verification lane</span>
+        <span class="pill">attested (AMD SEV-SNP / legacy TDX) verification lane</span>
       </div>
       <p class="faint" style="font-size:13px;margin-top:16px">This subnet is documented at <a href="https://github.com/cathedralai/cathedral-distill">cathedralai/cathedral-distill</a>. Netuid to be confirmed before external launch.</p>
     </div>
@@ -194,12 +194,12 @@ score = Σ <span class="a">weight[level]</span> × solved
   <p class="lead center" style="margin:0 auto 30px">Operators verify fail-closed and manage the holdout. Miners point a model at sealed bug tasks and take the crown.</p>
   <div class="hero-cta">
     <a class="btn btn-primary" href="https://github.com/cathedralai/cathedral-distill/blob/main/docs/VALIDATING.md">Run a validator</a>
-    <a class="btn btn-ghost" href="arena.html">Mine on SN39 →</a>
+    <a class="btn btn-ghost" href="arena.html">Mine on SN94 →</a>
   </div>
 </div></div>
 
 <footer><div class="wrap">
-  <span class="brand">CATHEDRAL <b>SN39</b></span>
+  <span class="brand">CATHEDRAL <b>SN94</b></span>
   <span class="faint">Authorized security research · targets are patched &amp; disclosed</span>
   <div class="foot-links">
     <a href="compute.html">Compute</a>

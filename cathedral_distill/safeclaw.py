@@ -2,7 +2,7 @@
 
 ⚠️  DEMONSTRATION ONLY — NOT A SECURITY GUARANTEE. This module illustrates an
 *architecture*; it is not a hardened control, is unproven, gates nothing in the
-SN39 reward path, and has dozens of documented bypasses. See ``docs/SAFECLAW.md``
+SN94 reward path, and has dozens of documented bypasses. See ``docs/SAFECLAW.md``
 and the ``DEMO_ONLY`` flag below, and read "Honest scope" before drawing any
 security conclusion from it.
 
@@ -52,7 +52,7 @@ from enum import IntEnum
 from typing import Callable, Iterable, Mapping, Sequence
 
 #: This module is a DEMONSTRATION of an architecture, not a production control.
-#: It is unproven, gates nothing in the SN39 reward path, and has documented
+#: It is unproven, gates nothing in the SN94 reward path, and has documented
 #: bypasses (see docs/SAFECLAW.md). Exposed as an explicit, importable flag so a
 #: caller can assert it is never mistaken for a real containment boundary.
 DEMO_ONLY = True

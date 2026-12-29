@@ -1,6 +1,11 @@
-# CyberGym on Intel TDX — the attestation model
+# CyberGym on Intel TDX — legacy attestation model
 
-A CyberGym solve earns only when it ran inside a genuine Intel TDX enclave and the
+> **Legacy profile.** SN94's primary target attestation profile is **AMD SEV-SNP**
+> (see [SN94_SEV_SNP_INTEGRATION.md](SN94_SEV_SNP_INTEGRATION.md), *draft / not live yet*).
+> The Intel TDX profile documented below remains implemented, tested against real Intel DCAP
+> quotes, and kept as the backward-compatible default (`cybergym_attest.REQUIRED_TEE = "intel_tdx"`).
+
+A CyberGym solve earns only when it ran inside a genuine enclave and the
 validator can verify it. `verify_submission_receipt`
 ([`cybergym_attest.py`](../cathedral_distill/cybergym_attest.py)) routes **three** profiles,
 fail-closed — each attesting a strictly stronger property than the last:

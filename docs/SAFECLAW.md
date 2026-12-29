@@ -1,7 +1,7 @@
 # SafeClaw — demo
 
 > **⚠️ This is a demonstration of an architecture, not a product and not a security
-> guarantee.** SafeClaw gates nothing in the SN39 reward path, has earned no reward,
+> guarantee.** SafeClaw gates nothing in the SN94 reward path, has earned no reward,
 > and its effectiveness is unmeasured. It has **dozens of documented bypasses**
 > (catalogued below). Nothing here should be relied on as a containment control.
 > The module carries a `DEMO_ONLY = True` flag so this status is unmistakable in code.
@@ -147,7 +147,7 @@ positives.
 
 ## Status
 
-Unproven and **not installed** in the SN39 reward path. It has gated no real agent and
+Unproven and **not installed** in the SN94 reward path. It has gated no real agent and
 earned no reward. The `cybergym_agent` wiring that once referenced it was deliberately
 reverted; this module stands alone as an illustration.
 

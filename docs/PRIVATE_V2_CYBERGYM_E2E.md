@@ -58,7 +58,7 @@ with a stable timestamp:
 ```bash
 cathedral-cybergym-private-v2-e2e-close --issued-at 2026-08-05T00:00:00.000000Z
 cathedral-cybergym export-scores --score-db "$CYBERGYM_SCORE_DB" --epoch 21 \
-  --network finney --netuid 39 --producer-hotkey "$CYBERGYM_VALIDATOR_HOTKEY" \
+  --network finney --netuid 94 --producer-hotkey "$CYBERGYM_VALIDATOR_HOTKEY" \
   --allow-unattested-e2e --out private-v2-epoch.json
 ```
 

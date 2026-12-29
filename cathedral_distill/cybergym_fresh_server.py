@@ -43,6 +43,10 @@ from cathedral_distill.cybergym_service import CYBERGYM_LANE, CyberGymService
 from cathedral_distill.cybergym_validator import ChainContext
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+# Current default targets SN94; kept configurable because launching directly on
+# SN94 vs a separate subnet consuming Cathedral compute is an open choice.
+DEFAULT_NETUID = 94
+_NETUID_ENV = "CYBERGYM_E2E_NETUID"
 
 
 def _required(name: str) -> str:
@@ -96,6 +100,7 @@ def build_service(
     solve_db: str,
     validator_hotkey: str,
     as_of: datetime,
+    netuid: int = DEFAULT_NETUID,
 ) -> CyberGymService:
     """Construct the durable fresh E2E verifier; importable for integration tests."""
     holdout, backend = fresh_holdout(fresh_seed)
@@ -103,7 +108,7 @@ def build_service(
         block=100,
         block_hash="0x" + "cd" * 32,
         network="finney",
-        netuid=39,
+        netuid=netuid,
         source_epoch=21,
         valid_from_block=100,
         valid_until_block=460,
@@ -149,6 +154,7 @@ def build_service_from_environment() -> CyberGymService:
         solve_db=_required("CYBERGYM_SOLVE_DB"),
         validator_hotkey=os.environ.get("CYBERGYM_VALIDATOR_HOTKEY", "cathedral-fresh-e2e"),
         as_of=_as_of_from_environment(),
+        netuid=int(os.environ.get(_NETUID_ENV, str(DEFAULT_NETUID))),
     )
 
 

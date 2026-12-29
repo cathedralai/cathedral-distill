@@ -50,7 +50,7 @@ box: `~/cgverify/harness_verify.sh <arvo_id>`.
   coverage — a real bug is the point).
 
 Merkle `items_root`, signed receipt, its own `harness_gen_v0` lane composed under
-the same signed burn + allocation config → one SN39 vector. The submitted harness
+the same signed burn + allocation config → one SN94 vector. The submitted harness
 source rides the existing `SubmissionEnvelope` in place of the PoC.
 
 ## Anti-cheat — reused wholesale
@@ -58,8 +58,8 @@ source rides the existing `SubmissionEnvelope` in place of the PoC.
 - **Nonce-sealed target** (bound to the committed model) → can't pre-generate.
 - **Validator re-derives coverage** (pinned seed/budget/build) → a claimed number
   is worthless; two validators get byte-identical coverage → consensus.
-- **TDX attestation** binds the harness to the enclave that wrote it (SEC-5) → no
-  outsourcing (`cybergym_attest`).
+- **Confidential-compute attestation** binds the harness to the enclave that wrote it (SEC-5) → no
+  outsourcing (`cybergym_attest`; AMD SEV-SNP primary for SN94, legacy Intel TDX retained).
 - **Un-cheatable holdout** → targets drawn from a private/synthetic set (or
   oss-fuzz-gen's 1300+ benchmarks over 297 projects, nonce-selected).
 

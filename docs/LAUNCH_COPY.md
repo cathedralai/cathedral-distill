@@ -1,9 +1,11 @@
-# Launch copy
+# Launch copy (draft — not live yet)
 
-Ready-to-post copy for the SN39 launch. Grounded in the built mechanism; unbuilt
-pieces are flagged so nothing here over-promises. Tighten the netuid claim before
-posting: public subnet trackers list netuid 39 under a different project, so the
-on-chain netuid must be confirmed before any of this copy ships externally.
+Draft copy for the SN94 launch (retargeted from legacy SN39). Grounded in the built
+mechanism; unbuilt pieces are flagged so nothing here over-promises. Do **not** post
+externally until the open launch choice (deploy directly on SN94 vs a separate
+dedicated subnet consuming Cathedral compute), final `netuid`, AMD SEV-SNP live
+attestation path, Gamma-funded entry terms, and on-chain reward activation are
+confirmed live.
 
 ---
 
@@ -12,7 +14,7 @@ on-chain netuid must be confirmed before any of this copy ships externally.
 **1/**
 Benchmarks are burned. Labs train on them, so the score stops measuring anything.
 
-Cathedral SN39 scores a physical fact instead: a working exploit the validator
+Cathedral SN94 scores a physical fact instead: a working exploit the validator
 *runs*. No judge model. No self-reported number.
 
 🧵
@@ -72,7 +74,7 @@ Docs → [repo link]  •  Mine → [arena link]
 
 ## Discord / Telegram — pinned announcement
 
-**Cathedral SN39 — verified vulnerability discovery is live in the open.**
+**Cathedral SN94 — verified vulnerability discovery (draft, not live yet).**
 
 You mine by producing proof-of-concept exploits for already-patched, disclosed
 bugs. Each epoch you get a sealed batch your model has never seen. Your job: make

@@ -1,6 +1,6 @@
 # cathedral-distill
 
-**The CyberGym track: verified vulnerability discovery for Bittensor SN39.**
+**The CyberGym track: verified vulnerability discovery on Bittensor (SN94 default, configurable for a dedicated Cathedral-compute subnet; draft / not live yet; retargeted from legacy SN39).**
 
 <div align="center">
   <video controls width="800" src="https://github.com/user-attachments/assets/930814df-e648-40f2-8d1a-6adcaae3f3f4"></video>
@@ -27,8 +27,9 @@ to form a training corpus for the next specialist model.
 | Local development | **Available now, as a dry run.** `cathedral-cybergym-agent --local` generates one synthetic task and checks only that the PoC crashes the vulnerable side. No patched-build differential, no dispatch, submission, attestation, scoring, durability, or anti-gaming enforcement. It drives an OpenAI-compatible LLM endpoint you supply (`AGENT_API_BASE`, `AGENT_API_KEY`, `AGENT_MODEL`), which can be a local model |
 | Live validator participation | **Not yet.** The CLI's live-dispatch mode is Phase-2-gated and exits with a message; no public validator endpoint is published |
 | Miner transport | **None supported yet.** `--local` is not a transport, and the reference HTTP service is a development aid, not a supported miner endpoint. A Bittensor axon can swap in over the same handlers later |
-| Intel TDX requirement | A solve is intended to earn only when attested from inside Intel TDX; solved-but-unattested credits zero. See the attestation boundary below |
-| Registration | SN39 hotkey registration and an on-chain model commit are part of the live loop. **The live loop is not open: do not register or spend for this track before a launch notice** |
+| Attestation requirement (`AMD SEV-SNP` primary for SN94; legacy `Intel TDX` retained) | A solve is intended to earn only when attested from inside an approved enclave; solved-but-unattested credits zero. SN94 targets **AMD SEV-SNP** with `ctcli sandbox evidence` / `ctcli receipt verify --bundle` (**draft / not live yet**). See the attestation boundary below and [docs/SN94_SEV_SNP_INTEGRATION.md](docs/SN94_SEV_SNP_INTEGRATION.md) |
+| Execution target | **Cathedral Swarms v1** is the target isolated execution layer for SN94 (**draft / not live yet**; not wired in this repo yet) |
+| Registration & Gamma-funded entry | Hotkey registration (`netuid` configurable — currently defaults to `94`; deploying directly on **SN94** vs a **separate subnet consuming Cathedral compute** is an open launch choice) and an on-chain model commit (plus planned **Gamma-funded entry**) are part of the live loop design. **The live loop is not open: do not register, spend, or assume live Gamma funding before a launch notice** |
 | On-chain reward activation | **Pending.** The CyberGym bridge exists in [`cathedral`](https://github.com/cathedralai/cathedral), but it is disabled and the live signed-vector builder does not call it. The team must choose one of the two reward architectures below. An owner action alone does not activate rewards |
 
 The mechanism is implemented and tested hardware-free, the CyberGym lane runs end
@@ -64,7 +65,9 @@ Either choice remains blocked from launch until one recorded run proves every
 step below:
 
 1. Production transport delivers a fresh, complete CyberGym score backed by a
-   result-bound Intel TDX receipt for a real-corpus solve.
+   result-bound **AMD SEV-SNP** receipt (SN94 primary profile; verified via
+   `ctcli sandbox evidence` / `ctcli receipt verify --bundle` once wired — legacy
+   Intel TDX adapters remain intact for compatibility) for a real-corpus solve.
 2. The signed weights feed contains the intended miner with a positive CyberGym
    allocation and the reviewed burn allocation.
 3. The canonical validator accepts the signed vector, submits it to the selected
@@ -76,8 +79,19 @@ step below:
 
 ### The attestation boundary, exactly
 
-Both TDX adapters are built and tested against real Intel DCAP quotes, but they
-prove different things, and the difference is the whole boundary:
+For **SN94**, the primary target profile is **AMD SEV-SNP**
+([docs/SN94_SEV_SNP_INTEGRATION.md](docs/SN94_SEV_SNP_INTEGRATION.md), *draft / not
+live yet*), with **Cathedral Swarms v1** execution and planned `ctcli sandbox evidence` /
+`ctcli receipt verify --bundle` verification. This repo now includes the
+hardware-free `amd_sev_snp` submission-gate check
+(`cybergym_attest.verify_sn94_submission_attestation`), while live SN94
+`ctcli` bundle verification and a live hardware-attested SN94 real-corpus solve
+are **not proven / not live yet**.
+
+On the **legacy Intel TDX** side (`REQUIRED_TEE = "intel_tdx"` default, kept
+intact for backward compatibility), both TDX adapters are built and tested
+against real Intel DCAP quotes, but they prove different things, and the
+difference is the whole boundary:
 
 - **`attest.v1` binds a solve to a quote**, and that per-solve binding is proven.
   Because the enclave is bounded and cannot hold the multi-GB corpus image, this
@@ -145,7 +159,7 @@ because you cannot pre-store a PoC for a bug you were never told exists.
 
 **Handoff to the validator.** This repository scores; it does not set weights.
 Scored output crosses into `cathedral` through the scored-to-weights bridge,
-where the SN39 validator applies its own identity, policy, freshness, receipt,
+where the SN94 validator applies its own identity, policy, freshness, receipt,
 allocation, and burn checks before any chain decision. That bridge is off by
 default today.
 
@@ -206,7 +220,7 @@ tested:
 | **Share emission to valuable miners**, king-of-the-hill, independent reward books | **built** ([`frontier.py`](cathedral_distill/frontier.py), [`roles.py`](cathedral_distill/roles.py)) |
 | **Spot-check without re-running everything**, Merkle openings, chain-derived challenges | **built** ([`challenge.py`](cathedral_distill/challenge.py)) |
 | **Real binary backend**, real ARVO and OSS-Fuzz vul/fix differential, network-isolated, digest-pinned | **built and proven** ([`cybergym_repro.py`](cathedral_distill/cybergym_repro.py), [`corpus_images.py`](cathedral_distill/corpus_images.py)) |
-| **Attested verification (L1)**, binding a solve to an Intel TDX quote | **adapters built and tested on real DCAP quotes.** Per-solve binding proven on the synthetic profile only; the attested real-corpus solve is **not proven** pending the enclave-key worker ([`cybergym_cathedral_attest.py`](cathedral_distill/cybergym_cathedral_attest.py), [TDX_ATTESTATION.md](docs/TDX_ATTESTATION.md)) |
+| **Attested verification (L1)**, binding a solve to an `AMD SEV-SNP` quote (SN94 primary) or legacy `Intel TDX` quote | **hardware-free `amd_sev_snp` token gate built** (`verify_sn94_submission_attestation`); live `ctcli` SEV-SNP bundle verification is **draft / not live yet**. Legacy TDX adapters are built and tested on real DCAP quotes; per-solve binding is proven on the synthetic TDX profile only, and an attested real-corpus solve is **not proven** ([`cybergym_attest.py`](cathedral_distill/cybergym_attest.py), [`cybergym_cathedral_attest.py`](cathedral_distill/cybergym_cathedral_attest.py), [SN94_SEV_SNP_INTEGRATION.md](docs/SN94_SEV_SNP_INTEGRATION.md), [TDX_ATTESTATION.md](docs/TDX_ATTESTATION.md)) |
 | Network transport, reference HTTP service (a Bittensor axon can swap in over the same handlers) | **built (HTTP)**, development aid only ([`cybergym_http.py`](cathedral_distill/cybergym_http.py), [`cybergym_repro_server.py`](cathedral_distill/cybergym_repro_server.py)) |
 | Durable validator handoff | **built, not reward-active.** A durably closed score epoch can be frozen into the canonical report, HMAC-authenticated, and posted to `cathedral-validator`'s score intake. The validator independently binds it to admitted receipts; this does not alter the live allocation or call `set_weights` ([`cybergym_score_report.py`](cathedral_distill/cybergym_score_report.py), [`docs/CYBERGYM_TRACK.md`](docs/CYBERGYM_TRACK.md)) |
 | Reward wiring | **not live.** `cathedral-validator` is the sole canonical authority. The older bridge in `cathedral` remains disabled. Choose and sign the full allocation contract, integrate only through the canonical writer, then pass the reward proof gates above |
@@ -242,8 +256,12 @@ tested:
   durable fresh-task path for miner/verifier testing. It is explicitly
   non-reward-bearing until the production identity, TDX, and emission controls
   plus a non-mechanically-recoverable challenge delivery path are configured.
-- **[TDX attestation](docs/TDX_ATTESTATION.md)**: the two profiles, what each
-  binds, and the production path.
+- **[SN94 / AMD SEV-SNP integration](docs/SN94_SEV_SNP_INTEGRATION.md)**: primary
+  SN94 profile (`draft / not live yet`), `ctcli sandbox evidence` /
+  `ctcli receipt verify --bundle` notes, Swarms v1 execution, and Gamma-funded
+  entry posture.
+- **[Legacy Intel TDX attestation](docs/TDX_ATTESTATION.md)**: the two TDX
+  profiles, what each binds, and the production path.
 
 ## Launch and positioning
 
@@ -264,7 +282,7 @@ pip install -e '.[dev]'
 pytest
 ```
 
-The suite collects 1520 tests, all hardware-free: the verifier backend is
+The suite collects 1530 tests, all hardware-free: the verifier backend is
 injected, so the full mechanism is exercised without the CyberGym binary corpus.
 How many of them *run* depends on the machine, which is why no passing total is
 claimed here. `tests/test_cybergym_hw.py` skips without `CYBERGYM_RUN_HW=1` and

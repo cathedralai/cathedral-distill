@@ -1,8 +1,10 @@
-"""Miner-side helper: obtain an Intel-TDX attestation bound to a CyberGym submission.
+"""Miner-side helper: obtain a TEE attestation bound to a CyberGym submission.
 
-The CyberGym miner runs its bug-finding agent inside a Cathedral TDX enclave and
-binds the exact submission — `(batch, task, poc, trace, miner, model[, artifact])` —
-into the quote's `report_data` (`cybergym_attest.submission_report_data`). Cathedral
+The CyberGym miner runs its bug-finding agent inside a Cathedral TEE enclave
+(**AMD SEV-SNP** is the primary SN94 target profile, ``SN94_PRIMARY_TEE``;
+**Intel TDX**, ``REQUIRED_TEE``, remains the legacy default) and binds the exact
+submission — `(batch, task, poc, trace, miner, model[, artifact])` — into the
+quote's `report_data` (`cybergym_attest.submission_report_data`). Cathedral
 verifies the DCAP quote and returns a normalized, Ed25519-signed
 `cathedral_cc_attestation_v1` token; the miner base64s it into
 `SubmissionEnvelope.attestation`, and the validator's `verify_submission_attestation`
@@ -33,7 +35,9 @@ from cathedral_distill.cybergym_attest import submission_report_data
 # The two binding domains submission_report_data uses: the plain form, and the
 # artifact-bound form for a private (sealed-batch) task. bind() picks by presence of
 # an artifact_digest, mirroring what the validator re-derives.
+# Legacy default preserved for backward compatibility; SN94 targets AMD SEV-SNP.
 REQUIRED_TEE = "intel_tdx"
+SN94_PRIMARY_TEE = "amd_sev_snp"
 
 
 def bind(
@@ -151,4 +155,11 @@ class MinerAttestClient:
             return json.loads(handle.read())
 
 
-__all__ = ["REQUIRED_TEE", "bind", "offline_token", "attestation_field", "MinerAttestClient"]
+__all__ = [
+    "REQUIRED_TEE",
+    "SN94_PRIMARY_TEE",
+    "bind",
+    "offline_token",
+    "attestation_field",
+    "MinerAttestClient",
+]
